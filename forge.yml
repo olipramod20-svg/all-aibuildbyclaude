@@ -1,4 +1,4 @@
-name: Forge
+name: .github/workflows/
 on:
   workflow_dispatch:
     inputs:
