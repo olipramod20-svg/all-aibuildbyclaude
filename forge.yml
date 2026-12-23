@@ -1,0 +1,44 @@
+name: Forge
+on:
+  workflow_dispatch:
+    inputs:
+      action: {description: What to do, type: choice, options: [build, publish, image, video], default: build}
+      name: {description: Project name (no spaces), required: true}
+      prompt: {description: What to make or change, required: false}
+permissions: {contents: write, pages: write, id-token: write}
+concurrency: forge
+jobs:
+  forge:
+    runs-on: ubuntu-latest
+    env:
+      ACTION: ${{ inputs.action }}
+      NAME: ${{ inputs.name }}
+      PROMPT: ${{ inputs.prompt }}
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+      OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+      MISTRAL_API_KEY: ${{ secrets.MISTRAL_API_KEY }}
+      NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
+      SAMBANOVA_API_KEY: ${{ secrets.SAMBANOVA_API_KEY }}
+      POLLINATIONS_API_KEY: ${{ secrets.POLLINATIONS_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - if: inputs.action == 'video'
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - run: python3 cloud.py
+      - run: |
+          git config user.name forge
+          git config user.email forge@users.noreply.github.com
+          mkdir -p drafts site
+          git add drafts
+          if [ -d site ] && [ "$(ls -A site)" ]; then git add site; fi
+          git diff --cached --quiet || git commit -m "Forge: $ACTION $NAME"
+          git push
+      - if: inputs.action != 'publish'
+        uses: actions/upload-artifact@v4
+        with: {name: finished-project, path: "drafts/${{ inputs.name }}"}
+      - if: inputs.action == 'publish'
+        uses: actions/upload-pages-artifact@v3
+        with: {path: site}
+      - if: inputs.action == 'publish'
+        uses: actions/deploy-pages@v4
