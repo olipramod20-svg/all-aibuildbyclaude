@@ -1,0 +1,32 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Forge chat</title>
+<style>body{font:16px system-ui;max-width:640px;margin:auto;padding:16px;background:#eef1f4;color:#17212b}
+input,textarea,select,button{box-sizing:border-box;width:100%;padding:12px;margin:4px 0;font:inherit}
+button{background:#1f5eff;color:#fff;border:0}#log div{background:#fff;padding:10px;margin:8px 0;overflow-wrap:anywhere}</style>
+<h1>Forge chat</h1>
+<input id=t type=password placeholder="GitHub token (not saved by this page)">
+<select id=a><option value=build>Build or change</option><option value=publish>Publish</option><option value=image>Make image</option><option value=video>Make video</option></select>
+<input id=n placeholder="Project name, e.g. snake">
+<textarea id=p rows=4 placeholder="Make a snake game with score"></textarea>
+<button id=b>Send</button><div id=log></div>
+<script>
+const R='olipramod20-svg/all-aibuildbyclaude',API='https://api.github.com/repos/'+R+'/actions/';
+function say(text,url){const d=document.createElement('div');d.textContent=text+' ';if(url){const l=document.createElement('a');l.href=url;l.target='_blank';l.rel='noopener';l.textContent='Open';d.append(l)}log.append(d);return d}
+const gh=(path,body)=>fetch(API+path,{method:body?'POST':'GET',cache:'no-store',headers:{Authorization:'Bearer '+t.value.trim(),Accept:'application/vnd.github+json'},body:body&&JSON.stringify(body)});
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+b.onclick=async()=>{const action=a.value,name=n.value.trim();
+if(!t.value||!name)return say('Enter your token and a project name.');
+b.disabled=true;say(action+' '+name+': '+p.value);
+try{const list='workflows/forge.yml/runs?per_page=1&event=workflow_dispatch';
+const first=await gh(list);if(!first.ok)throw Error('GitHub said '+first.status+'. Check the token and that forge.yml is in .github/workflows.');
+const old=(await first.json()).workflow_runs[0]?.id;
+const r=await gh('workflows/forge.yml/dispatches',{ref:'main',inputs:{action,name,prompt:p.value}});
+if(!r.ok)throw Error('Could not start: '+r.status);
+const s=say('Working...');
+for(let i=0;i<120;i++){await wait(5000);const run=(await(await gh(list)).json()).workflow_runs[0];
+if(!run||run.id===old)continue;if(run.status!=='completed'){s.textContent='Working: '+run.status;continue}
+s.remove();if(run.conclusion!=='success')say('Failed. See the error:',run.html_url);
+else if(action==='publish')say('Published:','https://olipramod20-svg.github.io/all-aibuildbyclaude/'+name+'/');
+else say('Done. Download finished-project at the bottom:',run.html_url);return}
+say('Still running. Check the Actions tab:','https://github.com/'+R+'/actions')}
+catch(e){say(e.message)}finally{b.disabled=false}};
+</script>
