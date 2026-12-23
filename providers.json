@@ -1,0 +1,67 @@
+[
+ {
+  "name": "gemini",
+  "url": "https://generativelanguage.googleapis.com/v1beta/openai",
+  "key": "GEMINI_API_KEY",
+  "prefer": [
+   "flash"
+  ]
+ },
+ {
+  "name": "groq",
+  "url": "https://api.groq.com/openai/v1",
+  "key": "GROQ_API_KEY",
+  "prefer": [
+   "gpt-oss",
+   "qwen",
+   "llama"
+  ]
+ },
+ {
+  "name": "openrouter",
+  "url": "https://openrouter.ai/api/v1",
+  "key": "OPENROUTER_API_KEY",
+  "prefer": [],
+  "model": "openrouter/free"
+ },
+ {
+  "name": "mistral",
+  "url": "https://api.mistral.ai/v1",
+  "key": "MISTRAL_API_KEY",
+  "prefer": [
+   "codestral",
+   "devstral",
+   "mistral"
+  ]
+ },
+ {
+  "name": "nvidia",
+  "url": "https://integrate.api.nvidia.com/v1",
+  "key": "NVIDIA_API_KEY",
+  "prefer": [
+   "coder",
+   "qwen",
+   "llama"
+  ]
+ },
+ {
+  "name": "sambanova",
+  "url": "https://api.sambanova.ai/v1",
+  "key": "SAMBANOVA_API_KEY",
+  "prefer": [
+   "gpt-oss",
+   "DeepSeek",
+   "Llama"
+  ]
+ },
+ {
+  "name": "ollama",
+  "url": "http://localhost:11434/v1",
+  "key": "",
+  "prefer": [
+   "coder",
+   "qwen",
+   "llama"
+  ]
+ }
+]
